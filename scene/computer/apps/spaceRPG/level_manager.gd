@@ -5,6 +5,7 @@ extends Node2D
 const ANAGRAM_SCENE: PackedScene = preload("res://scene/computer/apps/spaceRPG/Anagram.tscn")
 const LEVEL_WON_SCENE := "res://scene/computer/apps/spaceRPG/LevelWon.tscn"
 const LEVEL_LOST_SCENE := "res://scene/computer/apps/spaceRPG/LevelLost.tscn"
+const TUTORIAL_SCRIPT: GDScript = preload("res://scene/computer/apps/spaceRPG/tutorial.gd")
 
 var total_fuel_boxes: int = 0
 var activated_boxes_count: int = 0
@@ -12,6 +13,7 @@ var activated_boxes_count: int = 0
 var _puzzle_open: bool = false
 var _finished: bool = false
 var _player: Node = null
+var _tutorial = null # hint text node (tutorial.gd), only exists on first play of level 1
 
 @onready var canvas_layer: CanvasLayer = $CanvasLayer
 
@@ -34,6 +36,10 @@ func _ready() -> void:
 		else:
 			push_warning("Node in FuelBoxes group missing open_puzzle signal: " + str(box.name))
 
+	# First time playing: show the in-game hint text on level 1.
+	if GameData.current_level == 0 and not GameData.tutorial_seen:
+		_start_tutorial()
+
 func _find_player() -> Node:
 	# The house world also has a node in group "Player", so only accept ours.
 	for node in get_tree().get_nodes_in_group("Player"):
@@ -45,11 +51,27 @@ func _set_player_controls(enabled: bool) -> void:
 	if is_instance_valid(_player) and "controls_enabled" in _player:
 		_player.controls_enabled = enabled
 
+# ------------------------------------------------------------- tutorial
+
+# Shows the in-game hint text (level 1, first time only). The player keeps
+# playing; the hints advance as they move, thrust and open a puzzle.
+func _start_tutorial() -> void:
+	var tutorial = TUTORIAL_SCRIPT.new()
+	_tutorial = tutorial
+	canvas_layer.add_child(tutorial)
+	tutorial.finished.connect(_on_tutorial_finished)
+
+func _on_tutorial_finished() -> void:
+	_tutorial = null
+	GameData.tutorial_seen = true
+
 func _on_open_puzzle(scrambled: String, answer: String, box: Area2D) -> void:
 	if _puzzle_open or _finished:
 		return
 	_puzzle_open = true
 	_set_player_controls(false) # stop WASD/Space from moving the astronaut while typing
+	if is_instance_valid(_tutorial):
+		_tutorial.on_puzzle_opened()
 
 	var puzzle = ANAGRAM_SCENE.instantiate()
 	canvas_layer.add_child(puzzle)
@@ -60,6 +82,8 @@ func _on_open_puzzle(scrambled: String, answer: String, box: Area2D) -> void:
 func _on_puzzle_solved(_box: Area2D) -> void:
 	_puzzle_open = false
 	_set_player_controls(true)
+	if is_instance_valid(_tutorial):
+		_tutorial.on_puzzle_closed(true)
 	GameData.add_coins(GameData.COINS_PER_PUZZLE)
 	activated_boxes_count += 1
 	if total_fuel_boxes > 0 and activated_boxes_count >= total_fuel_boxes:
@@ -68,6 +92,8 @@ func _on_puzzle_solved(_box: Area2D) -> void:
 func _on_puzzle_cancelled() -> void:
 	_puzzle_open = false
 	_set_player_controls(true)
+	if is_instance_valid(_tutorial):
+		_tutorial.on_puzzle_closed(false)
 
 func game_win() -> void:
 	if _finished:
