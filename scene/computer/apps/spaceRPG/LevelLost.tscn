@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://brm35qgbd63t8"]
 
-[ext_resource type="Script" path="res://scene/computer/apps/spaceRPG/level_result.gd" id="9_result"]
+[ext_resource type="Script" uid="uid://dlyl7xm76nsy6" path="res://scene/computer/apps/spaceRPG/level_result.gd" id="9_result"]
+
 [node name="LevelLost" type="Control" unique_id=2029587869]
 layout_mode = 3
 anchors_preset = 15

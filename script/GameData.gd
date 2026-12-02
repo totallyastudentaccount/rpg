@@ -24,6 +24,9 @@ var coins: int = 0
 var current_level: int = 0
 var level_cleared: bool = false
 
+# Set once the how-to-play guide has been shown (or skipped).
+var tutorial_seen: bool = false
+
 # Upgrade state. Every upgrade starts at level 1 (no bonus).
 var upgrades: Dictionary = {
 	"booster": {"level": 1, "cost": 10},
