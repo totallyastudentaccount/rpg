@@ -73,7 +73,7 @@ layout_mode = 2
 
 [node name="AppContainer" type="SubViewportContainer" parent="." unique_id=1510327490]
 visible = false
-custom_minimum_size = Vector2(800, 600)
+custom_minimum_size = Vector2(1152, 648)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -86,4 +86,5 @@ stretch = true
 [node name="AppViewport" type="SubViewport" parent="AppContainer" unique_id=1615030462]
 handle_input_locally = false
 size = Vector2i(800, 600)
+size_2d_override = Vector2i(1152, 648)
 render_target_update_mode = 0

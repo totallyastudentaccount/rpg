@@ -28,12 +28,14 @@ var _done: bool = false
 var _label: Label
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE # never block clicks or the game
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# Top-centre banner that grows from the middle.
-	set_anchors_preset(Control.PRESET_CENTER_TOP)
-	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	position.y = 16
+	# Lock anchors and offsets strictly to top-left (16px padding)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	offset_left = 16
+	offset_top = 16
+	grow_horizontal = Control.GROW_DIRECTION_END
+	grow_vertical = Control.GROW_DIRECTION_END
 
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0, 0, 0, 0.65)
@@ -45,13 +47,12 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel", style)
 
 	_label = Label.new()
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_label.add_theme_font_size_override("font_size", 18)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
 
 	_set_step(Step.MOVE)
-
 func _process(delta: float) -> void:
 	if _done or _step == Step.PUZZLE:
 		return

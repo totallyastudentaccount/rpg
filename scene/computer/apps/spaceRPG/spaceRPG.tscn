@@ -1,10 +1,11 @@
 [gd_scene format=4 uid="uid://cnhmsljbp55uo"]
 
-[ext_resource type="Script" uid="uid://bipnu1vcu3ogj" path="res://scene/computer/apps/spaceRPG/level_manager.gd" id="9_lvlmgr"]
 [ext_resource type="PackedScene" uid="uid://bk8130vctyfr5" path="res://scene/computer/apps/spaceRPG/fuelbox.tscn" id="1_ec2sf"]
 [ext_resource type="PackedScene" uid="uid://crtpvw6xfdlj6" path="res://scene/computer/apps/spaceRPG/spacePC.tscn" id="1_kgdjy"]
 [ext_resource type="Texture2D" uid="uid://y15k18b0m5sg" path="res://assets/1.png" id="1_yaylw"]
 [ext_resource type="Texture2D" uid="uid://j3hhb5y3jmuo" path="res://scene/computer/apps/spaceRPG/Gemini_Generated_Image_t81ia6t81ia6t81i.jpg" id="3_8olf6"]
+[ext_resource type="Script" uid="uid://dtjdtooacxivr" path="res://scene/computer/apps/spaceRPG/tutorial.gd" id="6_f5p2p"]
+[ext_resource type="Script" uid="uid://bipnu1vcu3ogj" path="res://scene/computer/apps/spaceRPG/level_manager.gd" id="9_lvlmgr"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ky6s4"]
 texture = ExtResource("1_yaylw")
@@ -14599,9 +14600,6 @@ texture = ExtResource("3_8olf6")
 physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_yaylw")
 
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_bm3lg"]
-distance = -740.0
-
 [node name="SpaceRpg" type="Node2D" unique_id=349912531]
 script = ExtResource("9_lvlmgr")
 
@@ -14615,8 +14613,6 @@ tile_set = SubResource("TileSet_bnvkl")
 
 [node name="Fuelbox3" parent="." unique_id=1575430995 groups=["FuelBoxes"] instance=ExtResource("1_ec2sf")]
 position = Vector2(-128, -75)
-anagram_word = "SPACE"
-scrambled_word = "CAPSE"
 
 [node name="Fuelbox" parent="." unique_id=747271704 groups=["FuelBoxes"] instance=ExtResource("1_ec2sf")]
 position = Vector2(-1458, -193)
@@ -14635,9 +14631,9 @@ wall_min_slide_angle = 0.0
 
 [node name="Camera2D" type="Camera2D" parent="Spacesuit" unique_id=62402401]
 
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=503343916]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=888194974]
-shape = SubResource("WorldBoundaryShape2D_bm3lg")
-
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1394667762]
+
+[node name="TutorialBanner" type="PanelContainer" parent="CanvasLayer" unique_id=503871071]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("6_f5p2p")
