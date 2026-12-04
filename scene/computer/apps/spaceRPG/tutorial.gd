@@ -1,9 +1,5 @@
 # tutorial.gd
 extends PanelContainer
-## In-game hint text for Space RPG (level 1, first time only).
-## It sits at the top of the screen while the player keeps playing, and moves
-## on to the next hint as the player actually does what the current one says.
-## The UI is built in code, so there is no .tscn to keep in sync.
 
 signal finished
 
@@ -11,9 +7,9 @@ enum Step { MOVE, THRUST, BOX, PUZZLE, WRAP_UP }
 
 const HINTS := {
 	Step.MOVE: "Use WASD or the Arrow keys to move around.",
-	Step.THRUST: "Hold SPACE to fire your thruster and rise.\nFuel is limited - touch solid ground to recharge it.",
+	Step.THRUST: "Hold W or the UP arrow key to thrust up.\nFuel is limited - touch solid ground to recharge it.",
 	Step.BOX: "Fly into a fuel box to open its word puzzle.",
-	Step.WRAP_UP: "Solve every fuel box to win the level!\nSolved boxes turn green. Don't fall out of the world.",
+	Step.WRAP_UP: "Solve every fuel box to win the level!\nSolved boxes turn green. Don't fall out of the world or Mr.Cain will beat you.",
 }
 
 const HELD_TIME_NEEDED: float = 0.5   # seconds of pressing before a hint counts as "done"
@@ -53,6 +49,7 @@ func _ready() -> void:
 	add_child(_label)
 
 	_set_step(Step.MOVE)
+
 func _process(delta: float) -> void:
 	if _done or _step == Step.PUZZLE:
 		return
@@ -64,8 +61,12 @@ func _process(delta: float) -> void:
 			if Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down").length() > 0.0:
 				_held_time += delta
 		Step.THRUST:
-			if Input.is_action_pressed("ui_accept"):
+			if Input.is_action_pressed("ui_up") or Input.is_action_pressed("ui_accept"):
 				_held_time += delta
+		Step.BOX:
+			if _step_time >= 25.0:
+				_set_step(Step.WRAP_UP)
+			return
 		Step.WRAP_UP:
 			if _step_time >= WRAP_UP_TIME:
 				_fade_out()
@@ -83,17 +84,21 @@ func on_puzzle_opened() -> void:
 
 # Called by the level manager when the puzzle is solved or cancelled.
 func on_puzzle_closed(solved: bool) -> void:
-	if _done or _step != Step.PUZZLE:
+	if _done:
 		return
-	_set_step(Step.WRAP_UP if solved else Step.BOX)
+	if solved:
+		_set_step(Step.WRAP_UP)
+	elif _step == Step.PUZZLE:
+		_set_step(Step.BOX)
 
 func _set_step(step: Step) -> void:
 	_step = step
 	_step_time = 0.0
 	_held_time = 0.0
-	visible = step != Step.PUZZLE # the puzzle has its own instructions
-	if HINTS.has(step):
+	visible = step != Step.PUZZLE
+	if HINTS.has(step) and is_instance_valid(_label):
 		_label.text = HINTS[step]
+		reset_size()
 
 func _fade_out() -> void:
 	_done = true

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://crtpvw6xfdlj6"]
 
-[ext_resource type="Script" path="res://scene/computer/apps/spaceRPG/space_player.gd" id="9_player"]
 [ext_resource type="Texture2D" uid="uid://dbes1th1lhpk4" path="res://assets/astronaut.png" id="1_m28se"]
+[ext_resource type="Script" uid="uid://qlsvakhpb8ce" path="res://scene/computer/apps/spaceRPG/space_player.gd" id="9_player"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_kbbvt"]
 atlas = ExtResource("1_m28se")

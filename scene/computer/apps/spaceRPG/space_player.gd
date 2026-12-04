@@ -2,6 +2,7 @@
 extends CharacterBody2D
 
 signal fell_off_world
+signal fuel_changed(current: float, maximum: float)
 
 # --- Top-Down Movement Parameters ---
 @export var base_max_speed: float = 200.0
@@ -9,12 +10,14 @@ signal fell_off_world
 @export var friction: float = 800.0
 
 # --- Rocket Thruster & Gravity Parameters ---
-@export var base_max_fuel: float = 2.0
-@export var boost_accel: float = -900.0
+@export var base_max_fuel: float = 5.0
+@export var boost_accel: float = -1600.0
+@export var fall_recovery_mult: float = 1.8     # Helps you pull up out of a fall
+@export var max_rise_speed: float = -260.0      # Caps upward speed so you don't go too fast
 @export var rising_gravity: float = 600.0
-@export var base_falling_gravity: float = 1800.0
-@export var max_fall_speed: float = 800.0
-@export var fall_limit_y: float = 1000.0 # Y position that counts as "fell off the world"
+@export var base_falling_gravity: float = 1500.0
+@export var max_fall_speed: float = 600.0
+@export var fall_limit_y: float = 1000.0
 
 # Effective stats modified by upgrades
 var max_speed: float
@@ -39,6 +42,7 @@ func apply_upgrades() -> void:
 	current_fuel = max_fuel
 	max_speed = base_max_speed + GameData.speed_bonus()
 	falling_gravity = base_falling_gravity
+	fuel_changed.emit(current_fuel, max_fuel)
 
 func _physics_process(delta: float) -> void:
 	handle_smooth_movement(delta)
@@ -51,36 +55,41 @@ func _physics_process(delta: float) -> void:
 		fell_off_world.emit()
 
 func handle_smooth_movement(delta: float) -> void:
-	var input_vector := Vector2.ZERO
+	var input_x := 0.0
 	if controls_enabled:
-		input_vector = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+		input_x = Input.get_axis("ui_left", "ui_right")
 
-	if input_vector != Vector2.ZERO:
-		velocity.x = move_toward(velocity.x, input_vector.x * max_speed, acceleration * delta)
-		if is_on_floor() or not is_boosting:
-			velocity.y = move_toward(velocity.y, input_vector.y * max_speed, acceleration * delta)
+	if input_x != 0.0:
+		velocity.x = move_toward(velocity.x, input_x * max_speed, acceleration * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
-		if is_on_floor():
-			velocity.y = move_toward(velocity.y, 0.0, friction * delta)
 
+# 3. Emit whenever current_fuel drains or recharges in handle_rocket_thrust(delta):
 func handle_rocket_thrust(delta: float) -> void:
-	if controls_enabled and Input.is_action_pressed("ui_accept") and current_fuel > 0:
+	var wants_boost := controls_enabled and (Input.is_action_pressed("ui_accept") or Input.is_action_pressed("ui_up"))
+
+	if wants_boost and current_fuel > 0.0:
 		is_boosting = true
-		current_fuel -= delta
-		velocity.y += boost_accel * delta
+		current_fuel = max(0.0, current_fuel - delta)
+		fuel_changed.emit(current_fuel, max_fuel)
+		
+		var thrust := boost_accel * fall_recovery_mult if velocity.y > 0.0 else boost_accel
+		velocity.y += thrust * delta
+		velocity.y = max(velocity.y, max_rise_speed)
 	else:
 		is_boosting = false
 
 	if not is_on_floor():
-		if velocity.y > 0:
+		if velocity.y > 0.0:
 			velocity.y += falling_gravity * delta
 		else:
 			velocity.y += rising_gravity * delta
 		velocity.y = min(velocity.y, max_fall_speed)
 	else:
-		current_fuel = move_toward(current_fuel, max_fuel, delta * 3.0)
-
+		if current_fuel < max_fuel:
+			current_fuel = move_toward(current_fuel, max_fuel, delta * 3.0)
+			fuel_changed.emit(current_fuel, max_fuel)
+			
 func update_animations() -> void:
 	if sprite == null:
 		return
