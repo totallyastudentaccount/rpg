@@ -20,37 +20,26 @@ func _physics_process(_delta: float) -> void:
 	  	
 
 
-func update_animation(direction: Vector2) -> void: 
-	if direction == Vector2.ZERO: 
+const SIDE_THRESHOLD := 0.2
+
+func update_animation(direction: Vector2) -> void:
+	if direction == Vector2.ZERO:
 		_play_idle()
-		return 
+		return
 
-	if direction.x != 0 and direction.y != 0:
-		if direction.x > 0:
-			last_direction = "right"
-			animated_sprite.flip_h = false
-			animated_sprite.play("side_walk")
-		else:
-			last_direction = "left"
-			animated_sprite.flip_h = true
-			animated_sprite.play("side_walk")
-
-	elif abs(direction.x) > abs(direction.y): 
-		if direction.x > 0: 
-			last_direction = "right" 
-			animated_sprite.flip_h = false 
-			animated_sprite.play("side_walk") 
-		else: 
-			last_direction = "left" 
-			animated_sprite.flip_h = true 
-			animated_sprite.play("side_walk") 
-	else: 
+	if abs(direction.x) > SIDE_THRESHOLD:
+		# Left/right input, including diagonals, uses the side walk.
+		last_direction = "right" if direction.x > 0 else "left"
+		animated_sprite.flip_h = direction.x < 0
+		animated_sprite.play("side_walk")
+	else:
+		# Straight up or down uses the front/back walk.
 		animated_sprite.flip_h = false
-		if direction.y > 0: 
-			last_direction = "down" 
-			animated_sprite.play("front_walk") 
-		else: 
-			last_direction = "up" 
+		if direction.y > 0:
+			last_direction = "down"
+			animated_sprite.play("front_walk")
+		else:
+			last_direction = "up"
 			animated_sprite.play("back_walk")
 
 func _play_idle() -> void:

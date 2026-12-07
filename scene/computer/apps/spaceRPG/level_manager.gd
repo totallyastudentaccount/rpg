@@ -6,6 +6,7 @@ const ANAGRAM_SCENE: PackedScene = preload("res://scene/computer/apps/spaceRPG/A
 const LEVEL_WON_SCENE := "res://scene/computer/apps/spaceRPG/LevelWon.tscn"
 const LEVEL_LOST_SCENE := "res://scene/computer/apps/spaceRPG/LevelLost.tscn"
 const TUTORIAL_SCRIPT: GDScript = preload("res://scene/computer/apps/spaceRPG/tutorial.gd")
+const THRUSTER_BAR_SCENE: PackedScene = preload("res://scene/computer/apps/spaceRPG/ThrusterBar.tscn")
 
 var total_fuel_boxes: int = 0
 var activated_boxes_count: int = 0
@@ -13,7 +14,7 @@ var activated_boxes_count: int = 0
 var _puzzle_open: bool = false
 var _finished: bool = false
 var _player: Node = null
-var _tutorial = null # hint text node (tutorial.gd), only exists on first play of level 1
+var _tutorial = null # hint banner (tutorial.gd), only exists on first play of level 1
 
 @onready var canvas_layer: CanvasLayer = $CanvasLayer
 
@@ -36,9 +37,8 @@ func _ready() -> void:
 		else:
 			push_warning("Node in FuelBoxes group missing open_puzzle signal: " + str(box.name))
 
-	# First time playing: show the in-game hint text on level 1.
-	if GameData.current_level == 0 and not GameData.tutorial_seen:
-		_start_tutorial()
+	_setup_thruster_bar()
+	_setup_tutorial()
 
 func _find_player() -> Node:
 	# The house world also has a node in group "Player", so only accept ours.
@@ -51,15 +51,45 @@ func _set_player_controls(enabled: bool) -> void:
 	if is_instance_valid(_player) and "controls_enabled" in _player:
 		_player.controls_enabled = enabled
 
+# Stops the astronaut completely (no input, no gravity) while a puzzle is open,
+# so he can't drift out of the world while the player is typing.
+func _set_player_frozen(frozen: bool) -> void:
+	_set_player_controls(not frozen)
+	if is_instance_valid(_player) and _player.has_method("set_frozen"):
+		_player.set_frozen(frozen)
+
+# ------------------------------------------------------------- thruster bar
+
+# Every level gets the fuel gauge. If a level already has a "ThrusterBar" node
+# in its CanvasLayer, that one is used instead of adding another.
+func _setup_thruster_bar() -> void:
+	var bar = canvas_layer.get_node_or_null("ThrusterBar")
+	if bar == null:
+		bar = THRUSTER_BAR_SCENE.instantiate()
+		canvas_layer.add_child(bar)
+	if bar.has_method("bind_player"):
+		bar.bind_player(_player)
+
 # ------------------------------------------------------------- tutorial
 
-# Shows the in-game hint text (level 1, first time only). The player keeps
-# playing; the hints advance as they move, thrust and open a puzzle.
-func _start_tutorial() -> void:
-	var tutorial = TUTORIAL_SCRIPT.new()
-	_tutorial = tutorial
-	canvas_layer.add_child(tutorial)
-	tutorial.finished.connect(_on_tutorial_finished)
+# The hint banner is only for level 1, and only the first time it is played.
+# If the level scene already contains a "TutorialBanner" node it is used (or
+# removed when it isn't needed), otherwise one is created.
+func _setup_tutorial() -> void:
+	var banner = canvas_layer.get_node_or_null("TutorialBanner")
+	var wanted: bool = GameData.current_level == 0 and not GameData.tutorial_seen
+
+	if not wanted:
+		if banner:
+			banner.queue_free()
+		return
+
+	if banner == null:
+		banner = TUTORIAL_SCRIPT.new()
+		banner.name = "TutorialBanner"
+		canvas_layer.add_child(banner)
+	_tutorial = banner
+	banner.finished.connect(_on_tutorial_finished)
 
 func _on_tutorial_finished() -> void:
 	_tutorial = null
@@ -69,7 +99,7 @@ func _on_open_puzzle(scrambled: String, answer: String, box: Area2D) -> void:
 	if _puzzle_open or _finished:
 		return
 	_puzzle_open = true
-	_set_player_controls(false) # stop WASD/Space from moving the astronaut while typing
+	_set_player_frozen(true) # stop input AND gravity while the player types
 	if is_instance_valid(_tutorial):
 		_tutorial.on_puzzle_opened()
 
@@ -81,7 +111,7 @@ func _on_open_puzzle(scrambled: String, answer: String, box: Area2D) -> void:
 
 func _on_puzzle_solved(_box: Area2D) -> void:
 	_puzzle_open = false
-	_set_player_controls(true)
+	_set_player_frozen(false)
 	if is_instance_valid(_tutorial):
 		_tutorial.on_puzzle_closed(true)
 	GameData.add_coins(GameData.COINS_PER_PUZZLE)
@@ -91,7 +121,7 @@ func _on_puzzle_solved(_box: Area2D) -> void:
 
 func _on_puzzle_cancelled() -> void:
 	_puzzle_open = false
-	_set_player_controls(true)
+	_set_player_frozen(false)
 	if is_instance_valid(_tutorial):
 		_tutorial.on_puzzle_closed(false)
 

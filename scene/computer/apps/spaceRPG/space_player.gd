@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 signal fell_off_world
 signal fuel_changed(current: float, maximum: float)
+signal exhausted_changed(is_exhausted: bool)
 
 # --- Top-Down Movement Parameters ---
 @export var base_max_speed: float = 200.0
@@ -18,6 +19,8 @@ signal fuel_changed(current: float, maximum: float)
 @export var base_falling_gravity: float = 1500.0
 @export var max_fall_speed: float = 600.0
 @export var fall_limit_y: float = 1000.0
+@export var recharge_rate: float = 3.0              # Fuel per second regained while standing on the ground
+@export var exhaust_recover_fraction: float = 0.3   # After running dry, thruster stays locked until this much fuel is back
 
 # Effective stats modified by upgrades
 var max_speed: float
@@ -26,6 +29,7 @@ var falling_gravity: float
 
 var current_fuel: float
 var is_boosting: bool = false
+var thruster_exhausted: bool = false # true after the tank runs dry, until it has recharged a bit
 
 # Set to false while a puzzle is open so typing doesn't move the astronaut.
 var controls_enabled: bool = true
@@ -40,6 +44,7 @@ func _ready() -> void:
 func apply_upgrades() -> void:
 	max_fuel = base_max_fuel + GameData.fuel_bonus()
 	current_fuel = max_fuel
+	_set_exhausted(false)
 	max_speed = base_max_speed + GameData.speed_bonus()
 	falling_gravity = base_falling_gravity
 	fuel_changed.emit(current_fuel, max_fuel)
@@ -64,18 +69,21 @@ func handle_smooth_movement(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 
-# 3. Emit whenever current_fuel drains or recharges in handle_rocket_thrust(delta):
 func handle_rocket_thrust(delta: float) -> void:
 	var wants_boost := controls_enabled and (Input.is_action_pressed("ui_accept") or Input.is_action_pressed("ui_up"))
 
-	if wants_boost and current_fuel > 0.0:
+	if wants_boost and current_fuel > 0.0 and not thruster_exhausted:
 		is_boosting = true
 		current_fuel = max(0.0, current_fuel - delta)
 		fuel_changed.emit(current_fuel, max_fuel)
-		
+
 		var thrust := boost_accel * fall_recovery_mult if velocity.y > 0.0 else boost_accel
 		velocity.y += thrust * delta
 		velocity.y = max(velocity.y, max_rise_speed)
+
+		# Ran dry: lock the thruster until it has recovered a bit.
+		if current_fuel <= 0.0:
+			_set_exhausted(true)
 	else:
 		is_boosting = false
 
@@ -85,11 +93,26 @@ func handle_rocket_thrust(delta: float) -> void:
 		else:
 			velocity.y += rising_gravity * delta
 		velocity.y = min(velocity.y, max_fall_speed)
-	else:
-		if current_fuel < max_fuel:
-			current_fuel = move_toward(current_fuel, max_fuel, delta * 3.0)
-			fuel_changed.emit(current_fuel, max_fuel)
-			
+	elif not is_boosting and current_fuel < max_fuel:
+		# Only recharges while standing on the ground and NOT firing the thruster.
+		current_fuel = move_toward(current_fuel, max_fuel, delta * recharge_rate)
+		fuel_changed.emit(current_fuel, max_fuel)
+		if thruster_exhausted and current_fuel >= max_fuel * exhaust_recover_fraction:
+			_set_exhausted(false)
+
+func _set_exhausted(value: bool) -> void:
+	if thruster_exhausted == value:
+		return
+	thruster_exhausted = value
+	exhausted_changed.emit(value)
+
+# Called by the level while a puzzle is open so the astronaut doesn't keep
+# falling (and possibly fall out of the world) while the player is typing.
+func set_frozen(frozen: bool) -> void:
+	set_physics_process(not frozen)
+	if frozen:
+		is_boosting = false
+
 func update_animations() -> void:
 	if sprite == null:
 		return

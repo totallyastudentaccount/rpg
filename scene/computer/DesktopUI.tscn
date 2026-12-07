@@ -86,5 +86,4 @@ stretch = true
 [node name="AppViewport" type="SubViewport" parent="AppContainer" unique_id=1615030462]
 handle_input_locally = false
 size = Vector2i(800, 600)
-size_2d_override = Vector2i(1152, 648)
 render_target_update_mode = 0

@@ -6,8 +6,8 @@ signal finished
 enum Step { MOVE, THRUST, BOX, PUZZLE, WRAP_UP }
 
 const HINTS := {
-	Step.MOVE: "Use WASD or the Arrow keys to move around.",
-	Step.THRUST: "Hold W or the UP arrow key to thrust up.\nFuel is limited - touch solid ground to recharge it.",
+	Step.MOVE: "Use A / D or the Left / Right arrow keys to move sideways.",
+	Step.THRUST: "Hold W or the UP arrow key to thrust up.\nWatch the fuel bar in the bottom-right corner.\nIf it runs dry, land and wait for it to recharge.",
 	Step.BOX: "Fly into a fuel box to open its word puzzle.",
 	Step.WRAP_UP: "Solve every fuel box to win the level!\nSolved boxes turn green. Don't fall out of the world or Mr.Cain will beat you.",
 }
@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 
 	match _step:
 		Step.MOVE:
-			if Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down").length() > 0.0:
+			if Input.get_axis("ui_left", "ui_right") != 0.0:
 				_held_time += delta
 		Step.THRUST:
 			if Input.is_action_pressed("ui_up") or Input.is_action_pressed("ui_accept"):

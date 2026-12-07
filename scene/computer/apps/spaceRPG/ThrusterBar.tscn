@@ -1,31 +1,20 @@
 [gd_scene format=3 uid="uid://sn35hn1i8sun"]
 
-[sub_resource type="GDScript" id="GDScript_bm3lg"]
-resource_name = "ThrusterBar"
-script/source = "extends ProgressBar
+[ext_resource type="Script" path="res://scene/computer/apps/spaceRPG/thruster_bar.gd" id="1_bar"]
 
-func _ready() -> void:
-	for node in get_tree().get_nodes_in_group(\"Player\"):
-		if node.has_signal(\"fuel_changed\"):
-			node.fuel_changed.connect(_on_fuel_changed)
-			max_value = node.max_fuel
-			value = node.current_fuel
-			break
-
-func _on_fuel_changed(current: float, maximum: float) -> void:
-	max_value = maximum
-	value = current
-"
-
-[node name="ProgressBar" type="ProgressBar" unique_id=1105681326]
+[node name="ThrusterBar" type="ProgressBar"]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -40.0
-offset_top = -217.0
+offset_left = -56.0
+offset_top = -233.0
+offset_right = -16.0
+offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
+step = 0.01
 fill_mode = 3
-script = SubResource("GDScript_bm3lg")
+show_percentage = false
+script = ExtResource("1_bar")
