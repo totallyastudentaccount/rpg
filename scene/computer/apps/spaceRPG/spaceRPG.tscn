@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://dnk8hub0ust7c" path="res://scene/computer/apps/spaceRPG/Gemini_Generated_Image_eqp24ceqp24ceqp2.jpg" id="6_34ief"]
 [ext_resource type="Script" uid="uid://dtjdtooacxivr" path="res://scene/computer/apps/spaceRPG/tutorial.gd" id="6_f5p2p"]
 [ext_resource type="Script" uid="uid://bipnu1vcu3ogj" path="res://scene/computer/apps/spaceRPG/level_manager.gd" id="9_lvlmgr"]
+[ext_resource type="PackedScene" uid="uid://c011fpddo1ko6" path="res://scene/computer/apps/spaceRPG/WireDoor.tscn" id="10_ldkhb"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ky6s4"]
 texture = ExtResource("1_yaylw")
@@ -27430,7 +27431,7 @@ scrambled_word = "SCPAHPISE"
 
 [node name="Spacesuit" parent="." unique_id=681027859 groups=["Player"] instance=ExtResource("1_kgdjy")]
 position = Vector2(523, 306)
-scale = Vector2(2, 2)
+scale = Vector2(1.5, 1.5)
 wall_min_slide_angle = 0.0
 
 [node name="Camera2D" type="Camera2D" parent="Spacesuit" unique_id=62402401]
@@ -27441,3 +27442,6 @@ wall_min_slide_angle = 0.0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("6_f5p2p")
+
+[node name="WireDoor" parent="." unique_id=948166703 instance=ExtResource("10_ldkhb")]
+position = Vector2(-403, -223)

@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://c011fpddo1ko6"]
+
+[ext_resource type="Texture2D" uid="uid://c2toy2ejc52at" path="res://icon.svg" id="1_fqp7j"]
+
+[sub_resource type="GDScript" id="GDScript_bm3lg"]
+resource_name = "Door"
+script/source = "extends StaticBody2D
+
+@export var wire_puzzle_scene: PackedScene = preload(\"res://scene/computer/apps/spaceRPG/WirePuzzle.tscn\")
+
+var is_open: bool = false
+
+@onready var collision: CollisionShape2D = $CollisionShape2D
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+
+func interact(player: Node) -> void:
+	if is_open:
+		return
+
+	player.controls_enabled = false
+	var puzzle := wire_puzzle_scene.instantiate()
+	get_tree().current_scene.add_child(puzzle)
+	puzzle.start_puzzle(self)
+
+	puzzle.puzzle_solved.connect(func(_target):
+		player.controls_enabled = true
+		open_door()
+	)
+	puzzle.puzzle_cancelled.connect(func():
+		player.controls_enabled = true
+	)
+
+func open_door() -> void:
+	is_open = true
+	collision.set_deferred(\"disabled\", true) # Lets the player walk through
+	if sprite.sprite_frames.has_animation(\"open\"):
+		sprite.play(\"open\")
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4oxa6"]
+size = Vector2(49, 426)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lcw0i"]
+atlas = ExtResource("1_fqp7j")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bm3lg"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lcw0i")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="WireDoor" type="StaticBody2D" unique_id=948166703]
+script = SubResource("GDScript_bm3lg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2056978090]
+position = Vector2(-2.5, -42)
+shape = SubResource("RectangleShape2D_4oxa6")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1072683742]
+position = Vector2(-2.5000005, -34.5)
+scale = Vector2(0.24218751, 3.1328123)
+sprite_frames = SubResource("SpriteFrames_bm3lg")

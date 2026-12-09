@@ -14,11 +14,6 @@
 [ext_resource type="Texture2D" uid="uid://dnk8hub0ust7c" path="res://scene/computer/apps/spaceRPG/Gemini_Generated_Image_eqp24ceqp24ceqp2.jpg" id="12_b8j5i"]
 [ext_resource type="Texture2D" uid="uid://dr7ftfue0ibbw" path="res://scene/computer/apps/spaceRPG/Adobe Express - file.jpg" id="13_ls7og"]
 
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_bm3lg"]
-
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_bm3lg"]
-distance = -384.0
-
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xnowd"]
 texture = ExtResource("3_swuyl")
 1:0/0 = 0
@@ -52029,13 +52024,6 @@ sources/10 = SubResource("TileSetAtlasSource_qv6og")
 [node name="SpaceRpg" type="Node2D" unique_id=349912531]
 script = ExtResource("9_lvlmgr")
 
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=2012954839]
-physics_material_override = SubResource("PhysicsMaterial_bm3lg")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=917132399]
-position = Vector2(530, 0)
-shape = SubResource("WorldBoundaryShape2D_bm3lg")
-
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1468499812]
 
 [node name="TileMapLayer2" type="TileMapLayer" parent="." unique_id=1551266408]
@@ -52052,6 +52040,7 @@ tile_set = SubResource("TileSet_bnvkl")
 
 [node name="Spacesuit" parent="." unique_id=681027859 groups=["Player"] instance=ExtResource("2_xnowd")]
 position = Vector2(-145, -659)
+scale = Vector2(1.5, 1.5)
 wall_min_slide_angle = 0.0
 
 [node name="Camera2D" type="Camera2D" parent="Spacesuit" unique_id=1641813508]

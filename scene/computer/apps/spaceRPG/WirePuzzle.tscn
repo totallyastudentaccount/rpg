@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://b2o76r22mysde"]
+
+[node name="WirePuzzle" type="Control" unique_id=1009145861]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=743707193]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.23008677, 0.22962698, 0.3014576, 1)
+
+[node name="Label" type="Label" parent="." unique_id=347598747]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/line_spacing = 1
+text = "Connect the wires to its corresponding colors"
+horizontal_alignment = 1
+
+[node name="WireLayer" type="Control" parent="." unique_id=830222123]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=520426470]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 180.0
+offset_right = 290.0
+offset_bottom = 220.0
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="." unique_id=1629238361]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 180.0
+offset_right = 290.0
+offset_bottom = 220.0
+
+[node name="Cancel" type="Button" parent="." unique_id=784780132]
+layout_mode = 0
+offset_left = 31.0
+offset_top = 590.0
+offset_right = 91.0
+offset_bottom = 621.0
+text = "Cancel"
